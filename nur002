@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART COLLEGE | Сізге және Оқушыға арналған беттер</title>
+
+    <!-- QR-кодты автоматты генерациялайтын кітапхана -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+            background: #f8fafc;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            background: #ffffff;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            min-height: 76px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: bold;
+            color: #123c75;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: #2584e8;
+        }
+
+        nav {
+            display: none;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        nav.visible {
+            display: flex;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #263b59;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #1769c2;
+            text-decoration: underline;
+            text-underline-offset: 5px;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #1769c2;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #104c91;
+        }
+
+        .btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #eef4fc;
+            color: #1769c2;
+        }
+
+        .btn-secondary:hover {
+            background: #dceaff;
+        }
+
+        .page-view {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .page-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            padding: 50px 0;
+        }
+
+        .badge-role {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .badge-sample {
+            display: inline-block;
+            background: #fff3cd;
+            color: #664d03;
+            border: 1px solid #ffecb5;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .section-header {
+            margin-bottom: 26px;
+        }
+
+        .section-header h1,
+        .section-header h2 {
+            font-size: 30px;
+            margin-top: 6px;
+        }
+
+        /* Сіздің бетіңіздің торы (Сол жақта QR, оң жақта басқару мен тізім) */
+        .owner-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .qr-card,
+        .owner-panel {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 26px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .qr-card {
+            text-align: center;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 18px auto;
+            padding: 14px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .link-box {
+            background: #f1f5f9;
+            border: 1px dashed #94a3b8;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0 16px;
+            word-break: break-all;
+            text-align: left;
+        }
+
+        .submissions-list {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .submission-item {
+            background: #f8fafc;
+            border-left: 4px solid #1769c2;
+            padding: 14px 16px;
+            border-radius: 6px;
+        }
+
+        /* Оқушының қабылдау беті */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .contact-info p {
+            margin: 10px 0;
+            color: #334155;
+        }
+
+        .contact-info a {
+            color: #1769c2;
+            font-weight: bold;
+        }
+
+        .student-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .student-form input,
+        .student-form select,
+        .student-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font: inherit;
+            background: #ffffff;
+        }
+
+        .student-form textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .status-box {
+            display: none;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 12px 14px;
+            border-radius: 7px;
+        }
+
+        /* Оқушының колледж бөлімдері */
+        .hero {
+            background: linear-gradient(120deg, #edf5ff, #dceaff);
+            padding: 55px 35px;
+            border-radius: 14px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            align-items: center;
+            gap: 35px;
+        }
+
+        .hero h2 {
+            font-size: 36px;
+            line-height: 1.2;
+            margin-bottom: 14px;
+        }
+
+        .hero img {
+            width: 100%;
+            height: 290px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .about-top {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .about-top img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 18px;
+        }
+
+        .card-body h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .card-body p {
+            color: #586b84;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .step-card {
+            background: #ffffff;
+            border-left: 4px solid #1769c2;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .gallery-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 175px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-caption {
+            padding: 12px;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox-content {
+            background: #ffffff;
+            max-width: 700px;
+            width: 100%;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .lightbox-content img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 820px;
+        }
+
+        .faq-item {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            text-align: left;
+            background: #ffffff;
+            border: none;
+            padding: 15px 18px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .faq-answer {
+            display: none;
+            padding: 14px 18px;
+            color: #475569;
+            font-size: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+
+        .detail-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 28px;
+            max-width: 820px;
+        }
+
+        .detail-card img {
+            width: 100%;
+            height: 290px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        footer {
+            background: #102e56;
+            color: #ffffff;
+            text-align: center;
+            padding: 22px 0;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .owner-grid,
+            .contact-grid,
+            .hero-grid,
+            .about-top {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-3,
+            .steps-grid,
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px 0;
+            }
+
+            .grid-3,
+            .steps-grid,
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container navbar">
+        <a class="logo" id="logoBtn">SMART<span>COLLEGE</span></a>
+
+        <!-- Бұл мәзір ТЕК ОҚУШЫНЫҢ БЕТІНДЕ көрінеді -->
+        <nav id="studentNav" aria-label="Оқушы мәзірі">
+            <a id="sNavEnroll" class="active">Қабылдау формасы</a>
+            <a id="sNavHome">Басты бет</a>
+            <a id="sNavAbout">Біз туралы</a>
+            <a id="sNavSpecialties">Мамандықтар</a>
+            <a id="sNavApplicant">Талапкерге</a>
+            <a id="sNavNews">Жаңалықтар</a>
+            <a id="sNavGallery">Галерея</a>
+            <a id="sNavFaq">Сұрақ-жауап</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <!-- ==================== СІЗГЕ АРНАЛҒАН БӨЛЕК БЕТ (QR-КОД ОСЫНДА ТҰРАДЫ) ==================== -->
+    <div id="view-owner" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge-role">Сіздің бетіңіз</span>
+                    <h1>Сіздің жұмыс бетіңіз және Оқушыға арналған QR-код</h1>
+                </div>
+
+                <div class="owner-grid">
+                    <!-- Сол жақ: Дайын QR-код -->
+                    <div class="qr-card">
+                        <h3>Оқушыға арналған QR-код</h3>
+                        <p style="font-size:13px; color:#64748b; margin-top:6px;">
+                            Оқушы телефон камерасымен осы QR-кодты сканерлесе, оқушының өз беті ашылады:
+                        </p>
+
+                        <div id="qrcode"></div>
+
+                        <div class="link-box" id="studentShareUrl"></div>
+
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <button class="btn-primary" id="btnDownloadQr">QR-кодты сурет қылып жүктеу</button>
+                            <button class="btn-secondary" id="btnCopyLink">Сілтемені көшіру</button>
+                        </div>
+                    </div>
+
+                    <!-- Оң жақ: Оқушы бетін көру және түскен өтініштер -->
+                    <div class="owner-panel">
+                        <h3>Оқушылардан түскен өтініштер</h3>
+                        <p style="color:#64748b; font-size:14px; margin-top:6px;">
+                            Оқушы QR-код арқылы кіріп форманы толтырғанда, ақпарат тікелей <strong>lmugivara182@gmail.com</strong> поштаңызға жіберіледі.
+                        </p>
+
+                        <div style="margin: 16px 0;">
+                            <button class="btn-secondary" id="btnPreviewStudent">Оқушы бетін ашып көру →</button>
+                        </div>
+
+                        <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;">
+
+                        <h4>Осы құрылғыда тіркелген соңғы жазбалар:</h4>
+                        <div class="submissions-list" id="submissionsList"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== ОҚУШЫҒА АРНАЛҒАН БӨЛЕК БЕТТЕР ==================== -->
+    <!-- Оқушы беті 1: Қабылдау формасы (QR сканерлегенде алдымен осы ашылады) -->
+    <div id="view-student-enroll" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge-role">Оқушының беті</span>
+                    <h2>Оқушы қабылдау беті</h2>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>Қабылдауға өтініш беру</h3>
+                        <p><strong>Колледж:</strong> SMART COLLEGE (Талдықорған қаласы)</p>
+                        <p><strong>Ресми телефон:</strong> Колледждің жария ресми нөмірі</p>
+                        <p><strong>Email:</strong> <a href="mailto:lmugivara182@gmail.com">lmugivara182@gmail.com</a></p>
+                        <p style="margin-top: 14px; color:#475569;">
+                            Деректеріңізді толтырып жіберіңіз. Жоғарғы мәзірден колледждің басқа бөлімдерін де бөлек аша аласыз.
+                        </p>
+                    </div>
+
+                    <div>
+                        <form class="student-form" id="studentEnrollForm" action="https://formsubmit.co/ajax/lmugivara182@gmail.com" method="POST">
+                            <input type="hidden" name="_subject" value="SMART COLLEGE: Жаңа оқушы өтініші!">
+                            <input type="hidden" name="_captcha" value="false">
+                            <input type="text" name="name" id="stName" placeholder="Оқушының аты-жөні" required>
+                            <input type="email" name="email" id="stEmail" placeholder="Электрондық пошта (Email)" required>
+                            <select name="specialty" id="stSpecialty">
+                                <option value="Ақпараттық жүйелер">Мамандық: Ақпараттық жүйелер</option>
+                                <option value="Техникалық қызмет көрсету">Мамандық: Техникалық қызмет көрсету</option>
+                                <option value="Есеп және басқару">Мамандық: Есеп және басқару</option>
+                            </select>
+                            <textarea name="message" id="stMessage" placeholder="Сұрағыңыз немесе қосымша мәлімет" required></textarea>
+                            <button type="submit" class="btn-primary" id="stSubmitBtn">Өтініш жіберу</button>
+                            <div class="status-box" id="stStatus"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Оқушы беті 2: Басты бет -->
+    <div id="view-student-home" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="hero">
+                    <div class="hero-grid">
+                        <div>
+                            <span class="badge-sample">Оқушы беті • Оқу үлгісі</span>
+                            <h2>Білім мен тәжірибе арқылы кәсіби жолыңды баста</h2>
+                            <p style="margin: 14px 0 22px; color:#334155;">
+                                «Менің колледжім» — оқушыларға арналған бөлек бет.
+                            </p>
+                            <button class="btn-primary" id="btnToSpecialties">Мамандықтар бетін ашу</button>
+                        </div>
+                        <div>
+                            <img src="https://images.unsplash.com/photo-1562774053-701939374585?w=900" alt="Колледж ғимараты">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Оқушы беті 3: Біз туралы -->
+    <div id="view-student-about" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge-sample">Оқу үлгісі</span>
+                    <h2>Біз туралы</h2>
+                </div>
+                <div class="about-top">
+                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900" alt="Студенттер тобы">
+                    <p>
+                        Колледж кәсіптік-техникалық білім беру дәстүрін сақтай отырып, оқу үдерісіне заманауи әдістерді енгізеді. Біздің басты мақсатымыз — теориялық білімді тәжірибелік дағдымен ұштастыратын маман даярлау. Оқу барысында жауапкершілік, адалдық, кәсіби этика және үздіксіз өзін-өзі дамыту құндылықтарына басымдық беріледі. Студенттер оқу зертханаларында жұмыс істеп, жобалық тапсырмалар орындайды. Оқытушылар құрамы білім алушыларға бағыт-бағдар беріп, олардың кәсіби сенімділігін қалыптастырады. Түлектер еңбек нарығының талаптарына бейімделуге және оқуын одан әрі жалғастыруға дайын болады.
+                    </p>
+                </div>
+                <div class="grid-3">
+                    <div class="card"><div class="card-body"><h3>Тарих пен тәжірибе</h3><p>Колледж оқу дәстүріне сүйеніп, оқу бағдарламаларын жаңартып отырады.</p></div></div>
+                    <div class="card"><div class="card-body"><h3>Білім беру мақсаты</h3><p>Сапалы кәсіби білім мен практикалық дағдыларды меңгеруге жағдай жасау.</p></div></div>
+                    <div class="card"><div class="card-body"><h3>Негізгі құндылықтар</h3><p>Еңбекқорлық, академиялық адалдық, қауіпсіздік және өзара қолдау.</p></div></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Оқушы беті 4: Мамандықтар -->
+    <div id="view-student-specialties" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge-sample">Оқу үлгісі</span>
+                    <h2>Мамандықтар</h2>
+                </div>
+                <div class="grid-3">
+                    <article class="card">
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600" alt="Ақпараттық жүйелер">
+                        <div class="card-body">
+                            <h3>Ақпараттық жүйелер</h3>
+                            <p>Бағдарламалау негіздері, деректер базасы және компьютерлік жүйелер.</p>
+                            <button class="btn-primary" id="openSpecIt">Толығырақ</button>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <img src="https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=600" alt="Техникалық қызмет көрсету">
+                        <div class="card-body">
+                            <h3>Техникалық қызмет көрсету</h3>
+                            <p>Өнеркәсіптік жабдықтарды күту және қауіпсіз пайдалану негіздері.</p>
+                            <button class="btn-primary" id="openSpecTech">Толығырақ</button>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600" alt="Есеп және басқару">
+                        <div class="card-body">
+                            <h3>Есеп және басқару</h3>
+                            <p>Құжат айналымы, қаржылық есептілік және басқару дағдылары.</p>
+                            <button class="btn-primary" id="openSpecEcon">Толығырақ</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Оқушы беті 5: Талапкерге -->
+    <div id="view-student-applicant" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge-sample">Оқу үлгісі</span>
+                    <h2>Талапкерге</h2>
+                </div>
+                <div class="steps-grid">
+                    <div class="step-card"><strong>1-ҚАДАМ</strong><h3>Мамандық таңдау</h3><p>Өзіңізге жақын оқу бағытын таңдаңыз.</p></div>
+                    <div class="step-card"><strong>2-ҚАДАМ</strong><h3>Құжаттармен танысу</h3><p>Қажетті құжаттар тізімін нақтылаңыз.</p></div>
+                    <div class="step-card"><strong>3-ҚАДАМ</strong><h3>Кеңес алу</h3><p>Қабылдау формасы арқылы өтініш қалдырыңыз.</p></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Оқушы беті 6: Жаңалықтар -->
+    <div id="view-student-news" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge-sample">Оқу үлгісі</span>
+                    <h2>Жаңалықтар</h2>
+                </div>
+                <div class="grid-3">
+                    <article class="card">
+                        <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=600" alt="Жаңалық 1">
+                        <div class="card-body">
+                            <p style="font-size:12px; color:#1769c2; font-weight:bold;">Күні: оқу үлгісі (2026)</p>
+                            <h3>Студенттік жобалар</h3>
+                            <p>Білім алушылар жобаларын таныстырды (оқу үлгісі).</p>
+                            <button class="btn-primary" id="openNews1">Толық оқу</button>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600" alt="Жаңалық 2">
+                        <div class="card-body">
+                            <p style="font-size:12px; color:#1769c2; font-weight:bold;">Күні: оқу үлгісі (2026)</p>
+                            <h3>Цифрлық сабақтар</h3>
+                            <p>Сабақта цифрлық құралдар қолданылды (оқу үлгісі).</p>
+                            <button class="btn-primary" id="openNews2">Толық оқу</button>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600" alt="Жаңалық 3">
+                        <div class="card-body">
+                            <p style="font-size:12px; color:#1769c2; font-weight:bold;">Күні: оқу үлгісі (2026)</p>
+                            <h3>Талапкерлер кездесуі</h3>
+                            <p>Оқу бағыттары бойынша түсіндірме өтті (оқу үлгісі).</p>
+                            <button class="btn-primary" id="openNews3">Толық оқу</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Оқушы беті 7: Галерея -->
+    <div id="view-student-gallery" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge-sample">Оқу үлгісі</span>
+                    <h2>Фотогалерея</h2>
+                </div>
+                <div class="gallery-grid">
+                    <div class="gallery-item" data-img="https://images.unsplash.com/photo-1518770660439-4636190af475?w=900" data-title="Зертхана: Техникалық зертхана">
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600" alt="Зертхана суреті">
+                        <div class="gallery-caption"><strong>Зертхана</strong><div>Техникалық зертхана</div></div>
+                    </div>
+                    <div class="gallery-item" data-img="https://images.unsplash.com/photo-1517649763962-0c623066013b?w=900" data-title="Спорт: Спорттық дайындық">
+                        <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?w=600" alt="Спорт суреті">
+                        <div class="gallery-caption"><strong>Спорт</strong><div>Спорттық дайындық</div></div>
+                    </div>
+                    <div class="gallery-item" data-img="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=900" data-title="Іс-шара: Кездесу">
+                        <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=600" alt="Іс-шара суреті">
+                        <div class="gallery-caption"><strong>Іс-шара</strong><div>Студенттік кездесу</div></div>
+                    </div>
+                    <div class="gallery-item" data-img="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=900" data-title="Жоба: Топтық жоба">
+                        <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600" alt="Жоба суреті">
+                        <div class="gallery-caption"><strong>Жоба</strong><div>Топтық жоба жұмысы</div></div>
+                    </div>
+                    <div class="gallery-item" data-img="https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=900" data-title="Зертхана: Жабдық">
+                        <img src="https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=600" alt="Жабдық суреті">
+                        <div class="gallery-caption"><strong>Зертхана</strong><div>Өндірістік жабдық</div></div>
+                    </div>
+                    <div class="gallery-item" data-img="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900" data-title="Жоба: Бірлескен жұмыс">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600" alt="Студенттер жобасы">
+                        <div class="gallery-caption"><strong>Жоба</strong><div>Бірлескен оқу жобасы</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Оқушы беті 8: Сұрақ-жауап -->
+    <div id="view-student-faq" class="page-view">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge-sample">Оқу үлгісі</span>
+                    <h2>Жиі қойылатын сұрақтар</h2>
+                </div>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-question" type="button"><span>1. Өтінішті қалай жіберемін?</span><span>+</span></button>
+                        <div class="faq-answer">«Қабылдау формасы» бетіне өтіп, өрістерді толтырып жіберіңіз.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" type="button"><span>2. Мамандықтарды қайдан көремін?</span><span>+</span></button>
+                        <div class="faq-answer">Жоғарғы мәзірдегі «Мамандықтар» бетінен көре аласыз.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" type="button"><span>3. Тәжірибелік сабақтар бар ма?</span><span>+</span></button>
+                        <div class="faq-answer">Иә, оқу жоспарында зертханалық және тәжірибелік жұмыстар қарастырылған.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" type="button"><span>4. Ресми құжаттарды қайдан тексеремін?</span><span>+</span></button>
+                        <div class="faq-answer">Колледждің ресми деректерінен немесе қабылдау бөлімінен тексеріңіз.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Толық мәлімет беті (Оқушы беті ішінде) -->
+    <div id="view-student-detail" class="page-view">
+        <section class="section">
+            <div class="container">
+                <button class="btn-secondary" id="btnBackDetail" style="margin-bottom:20px;">← Артқа қайту</button>
+                <div class="detail-card" id="detailBox"></div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-content">
+        <img id="lightboxImg" src="" alt="">
+        <p id="lightboxTitle" style="font-weight:bold; margin-bottom:12px;"></p>
+        <button class="btn-secondary" id="btnCloseLightbox">Жабу</button>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p>SMART COLLEGE — Сізге және Оқушыға арналған бөлек беттер.</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const allPages = document.querySelectorAll(".page-view");
+        const studentNav = document.getElementById("studentNav");
+        const studentNavLinks = document.querySelectorAll("#studentNav a");
+        const STORAGE_KEY = "smart_college_submissions_v1";
+
+        // Оқушыға арналған сілтемені анықтау
+        const baseUrl = window.location.origin + window.location.pathname;
+        const studentUrl = baseUrl + "?student=1";
+        document.getElementById("studentShareUrl").textContent = studentUrl;
+
+        // Сіздің бетіңізде QR-кодты автоматты салу
+        const qrContainer = document.getElementById("qrcode");
+        if (qrContainer && typeof QRCode !== "undefined") {
+            new QRCode(qrContainer, {
+                text: studentUrl,
+                width: 200,
+                height: 200,
+                colorDark: "#123c75",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        // QR-кодты сурет ретінде жүктеп алу
+        document.getElementById("btnDownloadQr").addEventListener("click", function () {
+            const canvas = qrContainer.querySelector("canvas");
+            const img = qrContainer.querySelector("img");
+            const link = document.createElement("a");
+            link.download = "student-qr.png";
+            if (canvas) {
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            } else if (img) {
+                link.href = img.src;
+                link.click();
+            }
+        });
+
+        // Сілтемені көшіру
+        document.getElementById("btnCopyLink").addEventListener("click", function () {
+            navigator.clipboard.writeText(studentUrl);
+            this.textContent = "Сілтеме көшірілді ✓";
+            setTimeout(() => {
+                this.textContent = "Сілтемені көшіру";
+            }, 2000);
+        });
+
+        function showPage(pageId, isStudentMode, activeNavId = null) {
+            allPages.forEach(p => p.classList.remove("active"));
+            const target = document.getElementById(pageId);
+            if (target) target.classList.add("active");
+
+            if (isStudentMode) {
+                studentNav.classList.add("visible");
+            } else {
+                studentNav.classList.remove("visible");
+            }
+
+            studentNavLinks.forEach(a => a.classList.remove("active"));
+            if (activeNavId) {
+                const navEl = document.getElementById(activeNavId);
+                if (navEl) navEl.classList.add("active");
+            }
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // URL параметріне қарай бөлек бетті ашу:
+        // ?student=1 болса -> Оқушының беті ашылады
+        // Параметр болмаса -> Сіздің бетіңіз (QR-кодпен бірге) ашылады
+        const params = new URLSearchParams(window.location.search);
+        const isStudent = params.get("student") === "1";
+
+        if (isStudent) {
+            showPage("view-student-enroll", true, "sNavEnroll");
+        } else {
+            showPage("view-owner", false);
+            renderSubmissions();
+        }
+
+        document.getElementById("logoBtn").addEventListener("click", () => {
+            if (isStudent) {
+                showPage("view-student-enroll", true, "sNavEnroll");
+            } else {
+                showPage("view-owner", false);
+                renderSubmissions();
+            }
+        });
+
+        document.getElementById("btnPreviewStudent").addEventListener("click", () => {
+            window.location.href = studentUrl;
+        });
+
+        // Оқушы беттерінің мәзірі
+        document.getElementById("sNavEnroll").addEventListener("click", () => showPage("view-student-enroll", true, "sNavEnroll"));
+        document.getElementById("sNavHome").addEventListener("click", () => showPage("view-student-home", true, "sNavHome"));
+        document.getElementById("sNavAbout").addEventListener("click", () => showPage("view-student-about", true, "sNavAbout"));
+        document.getElementById("sNavSpecialties").addEventListener("click", () => showPage("view-student-specialties", true, "sNavSpecialties"));
+        document.getElementById("sNavApplicant").addEventListener("click", () => showPage("view-student-applicant", true, "sNavApplicant"));
+        document.getElementById("sNavNews").addEventListener("click", () => showPage("view-student-news", true, "sNavNews"));
+        document.getElementById("sNavGallery").addEventListener("click", () => showPage("view-student-gallery", true, "sNavGallery"));
+        document.getElementById("sNavFaq").addEventListener("click", () => showPage("view-student-faq", true, "sNavFaq"));
+
+        document.getElementById("btnToSpecialties").addEventListener("click", () => {
+            showPage("view-student-specialties", true, "sNavSpecialties");
+        });
+
+        // Толық беттер (Мамандық / Жаңалық)
+        const details = {
+            specIt: {
+                back: "view-student-specialties",
+                nav: "sNavSpecialties",
+                title: "Ақпараттық жүйелер",
+                img: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=900",
+                text: "Бағдарламалау негіздері, деректер базасы және компьютерлік жүйелер бағыты (оқу үлгісі)."
+            },
+            specTech: {
+                back: "view-student-specialties",
+                nav: "sNavSpecialties",
+                title: "Техникалық қызмет көрсету",
+                img: "https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=900",
+                text: "Техникалық жабдықтарды күту және қауіпсіздік негіздері (оқу үлгісі)."
+            },
+            specEcon: {
+                back: "view-student-specialties",
+                nav: "sNavSpecialties",
+                title: "Есеп және басқару",
+                img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=900",
+                text: "Құжат айналымы, есептілік және басқару негіздері (оқу үлгісі)."
+            },
+            news1: {
+                back: "view-student-news",
+                nav: "sNavNews",
+                title: "Студенттік жобалар",
+                img: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=900",
+                text: "Күні: оқу үлгісі (2026). Студенттер өз жобаларын таныстырды."
+            },
+            news2: {
+                back: "view-student-news",
+                nav: "sNavNews",
+                title: "Цифрлық сабақтар",
+                img: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900",
+                text: "Күні: оқу үлгісі (2026). Сабақтарда цифрлық құралдар қолданылды."
+            },
+            news3: {
+                back: "view-student-news",
+                nav: "sNavNews",
+                title: "Талапкерлер кездесуі",
+                img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900",
+                text: "Күні: оқу үлгісі (2026). Талапкерлерге ашық түсіндірме өтті."
+            }
+        };
+
+        let lastBackPage = "view-student-specialties";
+        let lastBackNav = "sNavSpecialties";
+
+        function openDetail(key) {
+            const item = details[key];
+            if (!item) return;
+            lastBackPage = item.back;
+            lastBackNav = item.nav;
+            document.getElementById("detailBox").innerHTML = `
+                <img src="${item.img}" alt="${item.title}">
+                <h2>${item.title}</h2>
+                <p style="margin-top:10px; color:#475569;">${item.text}</p>
+            `;
+            showPage("view-student-detail", true, item.nav);
+        }
+
+        document.getElementById("openSpecIt").addEventListener("click", () => openDetail("specIt"));
+        document.getElementById("openSpecTech").addEventListener("click", () => openDetail("specTech"));
+        document.getElementById("openSpecEcon").addEventListener("click", () => openDetail("specEcon"));
+        document.getElementById("openNews1").addEventListener("click", () => openDetail("news1"));
+        document.getElementById("openNews2").addEventListener("click", () => openDetail("news2"));
+        document.getElementById("openNews3").addEventListener("click", () => openDetail("news3"));
+        document.getElementById("btnBackDetail").addEventListener("click", () => showPage(lastBackPage, true, lastBackNav));
+
+        // Галерея үлкейту
+        const lightbox = document.getElementById("lightbox");
+        document.querySelectorAll(".gallery-item").forEach(item => {
+            item.addEventListener("click", function () {
+                document.getElementById("lightboxImg").src = this.getAttribute("data-img");
+                document.getElementById("lightboxTitle").textContent = this.getAttribute("data-title");
+                lightbox.classList.add("open");
+            });
+        });
+        document.getElementById("btnCloseLightbox").addEventListener("click", () => lightbox.classList.remove("open"));
+
+        // ЖҚС ашу/жабу
+        document.querySelectorAll(".faq-question").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const parent = this.parentElement;
+                parent.classList.toggle("open");
+                this.querySelector("span:last-child").textContent = parent.classList.contains("open") ? "−" : "+";
+            });
+        });
+
+        // Түскен өтініштерді сіздің бетіңізде көрсету
+        function saveSubmissionLocal(entry) {
+            const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            existing.unshift(entry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 20)));
+        }
+
+        function renderSubmissions() {
+            const listEl = document.getElementById("submissionsList");
+            const items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            if (!items.length) {
+                listEl.innerHTML = `<p style="color:#64748b; margin-top:8px;">Әзірге тіркелген жазбалар жоқ.</p>`;
+                return;
+            }
+            listEl.innerHTML = items.map(it => `
+                <div class="submission-item">
+                    <strong>${it.name}</strong> (${it.email}) — <em>${it.specialty}</em>
+                    <p style="margin-top:6px; color:#334155;">${it.message}</p>
+                </div>
+            `).join("");
+        }
+
+        // Оқушы формасын FormSubmit арқылы поштаға жіберу
+        const enrollForm = document.getElementById("studentEnrollForm");
+        enrollForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            const statusBox = document.getElementById("stStatus");
+            const submitBtn = document.getElementById("stSubmitBtn");
+
+            const payload = {
+                name: document.getElementById("stName").value.trim(),
+                email: document.getElementById("stEmail").value.trim(),
+                specialty: document.getElementById("stSpecialty").value,
+                message: document.getElementById("stMessage").value.trim()
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Жіберілуде...";
+
+            try {
+                const response = await fetch(enrollForm.action, {
+                    method: "POST",
+                    body: new FormData(enrollForm),
+                    headers: { "Accept": "application/json" }
+                });
+
+                statusBox.style.display = "block";
+                if (response.ok) {
+                    saveSubmissionLocal(payload);
+                    statusBox.style.background = "#dcfce7";
+                    statusBox.style.color = "#166534";
+                    statusBox.textContent = "Рақмет! Өтінішіңіз сәтті жіберілді.";
+                    enrollForm.reset();
+                } else {
+                    statusBox.style.background = "#fee2e2";
+                    statusBox.style.color = "#991b1b";
+                    statusBox.textContent = "Қате шықты. Қайта тексеріп көріңіз.";
+                }
+            } catch (err) {
+                statusBox.style.display = "block";
+                statusBox.style.background = "#fee2e2";
+                statusBox.style.color = "#991b1b";
+                statusBox.textContent = "Интернет байланысын тексеріңіз.";
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Өтініш жіберу";
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
